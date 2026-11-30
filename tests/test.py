@@ -77,10 +77,10 @@ run(lua, "MenuBarButton:__Run('OnEnter')")
 check("hovering shows a tooltip", ev(lua, "GameTooltip.owner == MenuBarButton and GameTooltip.lines[1] == MBB.L.TOOLTIP"
                                          " and GameTooltip.lines[2] == MBB.L.TOOLTIP_HELP"))
 
-# --- Opening ------------------------------------------------------------------
-run(lua, "__stub.MouseDown(MenuBarButton) __stub.Click(MenuBarButton)")
-check("clicking the button opens the drawer", ev(lua, "MBB.Drawer.IsOpen() and MenuBarButtonDrawer:IsShown()"))
-check("the drawer holds the game's own menu bar", ev(lua, "MicroMenu:GetParent() == MenuBarButtonDrawer"))
+# --- Taking the bar --------------------------------------------------------------
+check("at login the drawer takes the game's menu bar", ev(lua, "MicroMenu:GetParent() == MenuBarButtonDrawer"))
+check("so the bar's usual place is empty and hidden", ev(lua, "not MicroMenuContainer:IsShown()"))
+check("and the bar only shows in the drawer", ev(lua, "MicroMenu:IsShown() and not MicroMenu:IsVisible()"))
 check("laid out up to four a row, left to right, growing up",
       ev(lua, "MicroMenu.laidOut.stride == 4 and MicroMenu.laidOut.isHorizontal and MicroMenu.laidOut.right "
               "and MicroMenu.laidOut.up"))
@@ -88,33 +88,29 @@ check("its bottom right beside the button's bottom left",
       ev(lua, "select(1, MicroMenu:GetPoint()) == 'BOTTOMRIGHT' and select(2, MicroMenu:GetPoint()) == MenuBarButton "
               "and select(3, MicroMenu:GetPoint()) == 'BOTTOMLEFT' and select(4, MicroMenu:GetPoint()) < 0 "
               "and select(5, MicroMenu:GetPoint()) == 0"))
+
+# --- Opening ------------------------------------------------------------------
+run(lua, "__stub.MouseDown(MenuBarButton) __stub.Click(MenuBarButton)")
+check("clicking the button opens the drawer", ev(lua, "MBB.Drawer.IsOpen() and MicroMenu:IsVisible()"))
+check("the bar's usual place stays hidden", ev(lua, "not MicroMenuContainer:IsShown()"))
 check("the button stays lit while it's open", ev(lua, "MenuBarButton.__locked"))
 check("listens for clicks elsewhere while open", ev(lua, "__stub.Listening('GLOBAL_MOUSE_DOWN')"))
 check("the tooltip goes away on clicking", ev(lua, "not GameTooltip:IsShown()"))
 
 # --- Closing: the button again ------------------------------------------------
 run(lua, "__stub.MouseDown(MenuBarButton) __stub.Click(MenuBarButton)")
-check("clicking the button again closes it", ev(lua, "not MBB.Drawer.IsOpen() and not MenuBarButtonDrawer:IsShown()"))
-check("the bar goes back to its container", ev(lua, "MicroMenu:GetParent() == MicroMenuContainer"))
-check("laid out as before (one row, as Edit Mode had it)",
-      ev(lua, "MicroMenu.stride == 11 and MicroMenu.laidOut.stride == 11 and not MicroMenu.laidOut.up "
-              "and MicroMenu.layoutFramesGoingUp == false"))
-check("anchored back in its container",
-      ev(lua, "select(2, MicroMenu:GetPoint()) == MicroMenuContainer"))
+check("clicking the button again closes it", ev(lua, "not MBB.Drawer.IsOpen() and not MicroMenu:IsVisible()"))
+check("the drawer keeps the bar", ev(lua, "MicroMenu:GetParent() == MenuBarButtonDrawer and not MicroMenuContainer:IsShown()"))
 check("the button isn't lit once closed", ev(lua, "not MenuBarButton.__locked"))
+check("and stops listening for clicks", ev(lua, "not __stub.Listening('GLOBAL_MOUSE_DOWN')"))
 
 # --- Closing: choosing a menu button -------------------------------------------
 run(lua, "MBB.Drawer.Open() __stub.MouseDown(QuestLogMicroButton)")
 check("pressing a menu button doesn't close it before its click", ev(lua, "MBB.Drawer.IsOpen()"))
 run(lua, "__stub.Click(QuestLogMicroButton)")
 check("choosing a menu button does what it does", ev(lua, "__stub.opened[#__stub.opened] == 'QuestLogMicroButton'"))
-check("and closes the drawer", ev(lua, "not MBB.Drawer.IsOpen() and MicroMenu:GetParent() == MicroMenuContainer"))
-run(lua, "MBB.Drawer.Open() MBB.Drawer.Close() MBB.Drawer.Open() __stub.Click(CharacterMicroButton)")
-check("each menu button is hooked once, however often it opens",
-      ev(lua, "#(CharacterMicroButton.__hooks.OnClick) == 1 and not MBB.Drawer.IsOpen()"))
-run(lua, "__stub.Click(CharacterMicroButton)")
-check("a menu button clicked with the drawer closed (the regular bar) just works",
-      ev(lua, "__stub.opened[#__stub.opened] == 'CharacterMicroButton' and MicroMenu:GetParent() == MicroMenuContainer"))
+check("and closes the drawer", ev(lua, "not MBB.Drawer.IsOpen()"))
+check("each menu button is hooked once", ev(lua, "#(CharacterMicroButton.__hooks.OnClick) == 1"))
 
 # --- Closing: anywhere else ------------------------------------------------------
 run(lua, "MBB.Drawer.Open() __stub.MouseDown(MicroMenu)")
@@ -123,43 +119,48 @@ run(lua, "__stub.MouseDown(nil)")
 check("clicking the game world closes it", ev(lua, "not MBB.Drawer.IsOpen()"))
 run(lua, "MBB.Drawer.Open() __stub.MouseDown(GameTooltip)")
 check("clicking another frame closes it", ev(lua, "not MBB.Drawer.IsOpen()"))
-check("and stops listening once closed", ev(lua, "not __stub.Listening('GLOBAL_MOUSE_DOWN')"))
 
 # --- Closing: Escape, hiding the UI -------------------------------------------
 run(lua, "MBB.Drawer.Open() __stub.Escape()")
-check("Escape closes it", ev(lua, "not MBB.Drawer.IsOpen() and MicroMenu:GetParent() == MicroMenuContainer"))
+check("Escape closes it", ev(lua, "not MBB.Drawer.IsOpen() and not __stub.Listening('GLOBAL_MOUSE_DOWN')"))
 run(lua, "MBB.Drawer.Open() UIParent:Hide()")
-check("hiding the UI (Alt+Z) closes it", ev(lua, "not MBB.Drawer.IsOpen() and MicroMenu:GetParent() == MicroMenuContainer"))
+check("hiding the UI (Alt+Z) closes it", ev(lua, "not MBB.Drawer.IsOpen() and not __stub.Listening('GLOBAL_MOUSE_DOWN')"))
 run(lua, "UIParent:Show()")
 
-# --- The regular bar hidden by the player -------------------------------------
-run(lua, "MicroMenuContainer:Hide() MBB.Drawer.Open()")
-check("with the regular bar hidden (its container), the drawer still shows it", ev(lua, "MicroMenu:IsVisible()"))
+# --- Edit Mode settings for the bar --------------------------------------------
+run(lua, "MicroMenu.layoutFramesGoingUp = false MicroMenu.isHorizontal = false MBB.Drawer.Open()")
+check("opening lays the bar out again (Edit Mode sets its orientation on load)",
+      ev(lua, "MicroMenu.laidOut.up and MicroMenu.laidOut.isHorizontal and MicroMenu.laidOut.stride == 4"))
 run(lua, "MBB.Drawer.Close()")
-check("and it's hidden again once closed", ev(lua, "not MicroMenu:IsVisible() and MicroMenu:IsShown()"))
-run(lua, "MicroMenuContainer:Show() MicroMenu:Hide() MBB.Drawer.Open()")
-check("with the bar itself hidden, the drawer shows it", ev(lua, "MicroMenu:IsVisible() and MicroMenu.laidOut.stride == 4"))
-run(lua, "MBB.Drawer.Close()")
-check("and hides it again once closed, laid out and anchored as before",
-      ev(lua, "not MicroMenu:IsShown() and MicroMenu.stride == 11 and select(2, MicroMenu:GetPoint()) == MicroMenuContainer"))
-run(lua, "MicroMenu:Show()")
-check("the regular bar is left alone otherwise", ev(lua, "MicroMenu:IsVisible()"))
 
 # --- Vehicles and pet battles --------------------------------------------------
 run(lua, "MBB.Drawer.Open() vehicle = CreateFrame('Frame', nil, UIParent) "
          "MicroMenu:OverrideMicroMenuPosition(vehicle, 'BOTTOMLEFT', vehicle, 'BOTTOMLEFT', 0, 0, true)")
 check("a vehicle taking the bar closes the drawer", ev(lua, "not MBB.Drawer.IsOpen() and not MenuBarButtonDrawer:IsShown()"))
 check("and leaves the bar where the game put it",
-      ev(lua, "MicroMenu:GetParent() == vehicle and MicroMenu.isStacked and select(2, MicroMenu:GetPoint()) == vehicle"))
+      ev(lua, "MicroMenu:GetParent() == vehicle and MicroMenu.isStacked and MicroMenu:IsVisible()"))
 run(lua, "__stub.Click(MenuBarButton)")
-check("the button doesn't take the bar from a vehicle", ev(lua, "not MBB.Drawer.IsOpen() and MicroMenu:GetParent() == vehicle"))
-run(lua, "MicroMenu:ResetMicroMenuPosition() __stub.Click(MenuBarButton)")
-check("once the game gives it back, the button works again", ev(lua, "MBB.Drawer.IsOpen()"))
+check("the button doesn't open an empty drawer meanwhile", ev(lua, "not MBB.Drawer.IsOpen() and MicroMenu:GetParent() == vehicle"))
+run(lua, "MicroMenu:ResetMicroMenuPosition()")
+check("when the game gives the bar back, the drawer takes it again",
+      ev(lua, "MicroMenu:GetParent() == MenuBarButtonDrawer and not MicroMenu:IsVisible() "
+              "and MicroMenu.laidOut.stride == 4 and MicroMenu.laidOut.up"))
+run(lua, "__stub.Click(MenuBarButton)")
+check("and the button works again", ev(lua, "MBB.Drawer.IsOpen()"))
 run(lua, "MBB.Drawer.Close()")
+
+# --- Before login ---------------------------------------------------------------
+early = client(login=False)
+check("the bar is left where it is until login", ev(early, "MicroMenu:GetParent() == MicroMenuContainer and MicroMenuContainer:IsShown()"))
+run(early, "MicroMenu:OverrideMicroMenuPosition(UIParent, 'BOTTOMLEFT', UIParent, 'BOTTOMLEFT', 0, 0, true) "
+           "__stub.Fire('PLAYER_LOGIN')")
+check("logging in in a vehicle leaves the bar to it", ev(early, "MicroMenu:GetParent() == UIParent"))
+run(early, "MicroMenu:ResetMicroMenuPosition()")
+check("and takes it once the vehicle gives it back", ev(early, "MicroMenu:GetParent() == MenuBarButtonDrawer"))
 
 # --- Edit Mode: the drawer ---------------------------------------------------
 run(lua, "MBB.Drawer.Open() EditModeManagerFrame:EnterEditMode()")
-check("opening Edit Mode closes the drawer", ev(lua, "not MBB.Drawer.IsOpen() and MicroMenu:GetParent() == MicroMenuContainer"))
+check("opening Edit Mode closes the drawer", ev(lua, "not MBB.Drawer.IsOpen() and MicroMenu:GetParent() == MenuBarButtonDrawer"))
 run(lua, "MBB.Drawer.Open()")
 check("the drawer doesn't open in Edit Mode", ev(lua, "not MBB.Drawer.IsOpen()"))
 

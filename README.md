@@ -6,7 +6,7 @@ A World of Warcraft: Forever addon: one button that opens the game's menu bar (C
 - **It closes** when you click the button again, choose one of its buttons, click anywhere else, press Escape, or open Edit Mode.
 - **Move and size it in Edit Mode.** It shows the usual selection box: drag it to move it, click it for its settings (size, and reset to the middle of the screen). Each Edit Mode layout keeps its own place and size.
 
-It doesn't hide the regular menu bar: hide that yourself if you only want the drawer (for example by hiding its frame with another addon). The drawer still shows the buttons when the regular bar is hidden.
+The drawer replaces the regular menu bar at the bottom right: its buttons are only in the drawer. Turn the addon off to have the regular bar back; nothing about it is saved.
 
 ## Install
 
@@ -42,7 +42,7 @@ set "ADDONS=D:\Games\World of Warcraft\_forever_\Interface\AddOns"
 | `Button.lua` | The button and its drawer. |
 | `EditMode.lua` | The button's Edit Mode selection box and settings dialog. |
 
-**The drawer** borrows the game's own menu bar (`MicroMenu`) instead of copying its buttons, so they keep their alert glows, tooltips, keybinds and what they open. While it's open, the bar is parented to the drawer and laid out as a grid up to four wide, filled left to right from the bottom row up. Closing gives it back to its Edit Mode container with its layout as it was. The game itself moves the bar the same way for vehicles and pet battles; the drawer doesn't open while the game has it elsewhere, and closes (leaving the bar to the game) if a vehicle or pet battle takes it while it's open. A click anywhere is noticed with the game's `GLOBAL_MOUSE_DOWN` event, only listened for while the drawer is open; Escape closes it through `UISpecialFrames`.
+**The drawer** holds the game's own menu bar (`MicroMenu`) instead of copies of its buttons, so they keep their alert glows, tooltips, keybinds and what they open. At login it takes the bar from its usual place, hides that place (the bar's Edit Mode container), and lays the bar out as a grid up to four wide, filled left to right from the bottom row up; opening and closing just shows and hides the drawer. The game itself moves the bar the same way for vehicles and pet battles: the drawer closes when it does, doesn't open while the game has the bar, and takes it back when the game returns it. A click anywhere is noticed with the game's `GLOBAL_MOUSE_DOWN` event, only listened for while the drawer is open; Escape closes it through `UISpecialFrames`.
 
 **Edit Mode** doesn't let addons add their frames, so the button's Edit Mode is built beside it from the game's own pieces: its selection box template, its dialog border and its slider. Selecting the button lets go of whatever Edit Mode had selected, and selecting one of the game's frames lets go of the button. Edit Mode's snapping, Save and Revert don't apply to the button: changes are saved as they're made.
 

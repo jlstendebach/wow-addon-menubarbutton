@@ -16,12 +16,11 @@ It's meant to stay small. A new feature has to earn its place.
   from the game's own templates and textures instead.
 - **One folder.** Everything the addon needs lives in `MenuBarButton/`;
   everything else (tests, README, scripts, workflows) is for development.
-- **Borrow the game's menu bar, don't copy it.** The drawer holds the real
-  `MicroMenu` while it's open and gives it back laid out as before. Never
-  leave it changed, and never take it while the game has it elsewhere
-  (vehicles, pet battles) or in Edit Mode.
-- **Don't hide the regular bar.** That's the player's choice, made however
-  they like.
+- **The drawer holds the game's own menu bar, not copies.** It takes the
+  real `MicroMenu` at login and keeps it, hiding the bar's usual place
+  (`MicroMenuContainer`). Never take it while the game has it elsewhere
+  (vehicles, pet battles); take it again when the game gives it back. Save
+  nothing about it: with the addon off, the bar is where it always was.
 - **Keep taint low.** Touch the game's frames as little as possible: hook with
   `hooksecurefunc`/`HookScript`, don't replace the game's functions, and
   don't call into Edit Mode beyond what's already there (see decisions).

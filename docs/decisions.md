@@ -7,13 +7,13 @@ tried again by accident.
 
 ## The drawer
 
-- **Borrow the game's menu bar, not copies of its buttons** (2026-11-30).
+- **The game's own menu bar, not copies of its buttons** (2026-11-30).
   Copies would lose the alert glows (the cyan diamonds), the "new talent
   points" and similar help tips, and keybinds in tooltips, and every client
   change to the buttons would need copying. The game moves the bar itself for
   vehicles and pet battles (`MicroMenu:OverrideMicroMenuPosition`), and its
   layout code skips anchoring the bar to its container while it's parented
-  elsewhere, so borrowing works with the game rather than around it.
+  elsewhere, so holding it works with the game rather than around it.
 - **The whole bar, laid out by the game**: the drawer sets the bar's grid
   settings (four a row, left to right, growing up) and calls its own
   `Layout`, rather than placing each button. The game re-lays the bar out
@@ -23,16 +23,23 @@ tried again by accident.
 - **Its look, from Josh's mockup**: to the left of the button, bottom edges
   lined up, growing up, up to four a row. Last row's gap is on the right
   (the game's grid fills rows from the left).
-- **Given back as it was**: the four grid settings are saved before and
-  restored after, then the container lays it out and anchors it again. If
-  the bar itself was hidden, it's shown in the drawer and hidden again.
-- **The regular bar is left alone** (Josh's call): he hides it himself.
-  While the drawer is open the regular bar is empty, since its buttons are in
-  the drawer; with it hidden, that never shows.
-- **Not while the game has the bar** (a vehicle's bar, a pet battle) or in
-  Edit Mode: the click does nothing. If the game takes it while the drawer
-  is open, the drawer closes and leaves it to the game, which puts it back
-  with Edit Mode's settings (`ResetMicroMenuPosition`).
+- **The drawer keeps the bar; the regular bar is hidden** (2026-11-30,
+  Josh's call). First version borrowed the bar only while the drawer was
+  open and gave it back after (laid out as before), leaving the regular bar
+  for Josh to hide himself. In game, the regular bar emptied and refilled
+  with every click. Now the drawer takes the bar at login and keeps it, and
+  hides its usual place (`MicroMenuContainer`, which also takes its Edit
+  Mode box away). Opening and closing only show and hide the drawer. No
+  setting to keep the regular bar: turning the addon off brings it back,
+  since nothing is saved.
+- **Laid out on every open**: Edit Mode sets the bar's orientation and order
+  again whenever it loads its menu bar settings, so the grid is set again
+  each time the drawer opens.
+- **Vehicles and pet battles**: the game takes the bar
+  (`OverrideMicroMenuPosition`); the drawer closes and doesn't open
+  meanwhile. When the game gives it back (`ResetMicroMenuPosition`, also
+  run whenever the main action bar shows), the drawer takes it again. At
+  login in a vehicle, it waits for that.
 - **Closing**: the button again; choosing a button (hooked after the button's
   own click, so it opens its window first); any other click
   (`GLOBAL_MOUSE_DOWN`, which fires for the game world too, listened for only
@@ -76,10 +83,11 @@ Copied from Vendor Profit: versions from commit messages on merge to `main`,
 
 ## Open items
 
-- **Unconfirmed in game**: everything; first written 2026-11-30 against the
-  game's published UI code and a stub. In particular: that the borrowed bar
-  lays out and gives back cleanly (and the regular bar looks right after),
-  the gap between button and drawer, that the selection box, dialog and
+- **Unconfirmed in game**: written 2026-11-30 against the game's published
+  UI code and a stub. Seen: the drawer opening, the Edit Mode box (after the
+  fix above). Not yet: that the bar stays in the drawer through vehicles,
+  pet battles and Edit Mode layout changes, the gap between button and
+  drawer, that the selection box, dialog and
   slider look right built outside Edit Mode, that layout switches move the
   button, and that nothing reports blocked actions (taint) after using the
   drawer, especially entering a vehicle in combat.

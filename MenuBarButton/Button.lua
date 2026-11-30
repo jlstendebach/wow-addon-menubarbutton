@@ -4,14 +4,15 @@
 -- the button is clicked again, a menu button is chosen, anything else is
 -- clicked, Escape is pressed, or Edit Mode opens.
 --
--- The drawer holds the game's own menu bar, borrowed while it's open, not
--- copies of its buttons: they keep their alert glows, tooltips, keybinds
--- and what they open. The game does the same itself for vehicles and pet
--- battles (MicroMenu:OverrideMicroMenuPosition), and its micro menu code
--- leaves the bar alone while it's parented somewhere else. Closing gives it
--- back to its Edit Mode container, laid out as before. The regular bar is
--- left as it is: hide it yourself if you only want the drawer (hiding its
--- container still lets the drawer show it).
+-- The drawer holds the game's own menu bar, not copies of its buttons: they
+-- keep their alert glows, tooltips, keybinds and what they open. It takes
+-- the bar at login and keeps it, and hides the bar's usual place (its Edit
+-- Mode container), so there's one menu bar: the drawer's. The game moves
+-- the bar itself for vehicles and pet battles
+-- (MicroMenu:OverrideMicroMenuPosition) and its micro menu code leaves the
+-- bar alone while it's parented somewhere else; when the game gives it back
+-- (ResetMicroMenuPosition), the drawer takes it again. Nothing is saved:
+-- with the addon off, the bar is where it always was.
 
 local _, ns = ...
 local MenuBarButton = ns.MenuBarButton
@@ -48,7 +49,7 @@ border:SetSize(SIZE * 64 / 36, SIZE * 64 / 36)
 border:SetPoint("CENTER")
 MenuBarButton.Button = button
 
--- Holds the menu bar while it's borrowed. A child of the button, so the
+-- Holds the menu bar, shown while open. A child of the button, so the
 -- drawer grows and shrinks with it. Named so Escape can close it
 -- (UISpecialFrames).
 local drawer = CreateFrame("Frame", "MenuBarButtonDrawer", button)
@@ -81,9 +82,6 @@ end
 
 -- The drawer -----------------------------------------------------------------
 
--- The menu bar's layout before it was borrowed (nil while the drawer is
--- closed): restored when it's given back.
-local borrowed = nil
 -- Menu buttons already hooked to close the drawer when chosen. Kept here
 -- rather than marked on the game's buttons.
 local hooked = {}
@@ -92,16 +90,11 @@ local Drawer = {}
 MenuBarButton.Drawer = Drawer
 
 function Drawer.IsOpen()
-    return borrowed ~= nil
+    return drawer:IsShown()
 end
 
--- The bar can be borrowed only from its usual place: not while the game has
--- it elsewhere (a vehicle's bar, a pet battle) or in Edit Mode.
-local function CanBorrow()
-    if MicroMenu == nil or MicroMenuContainer == nil or MicroMenu:GetParent() ~= MicroMenuContainer then
-        return false
-    end
-    return not (EditModeManagerFrame and EditModeManagerFrame:IsEditModeActive())
+local function Holding()
+    return MicroMenu ~= nil and MicroMenu:GetParent() == drawer
 end
 
 local function OnChoose()
@@ -119,64 +112,57 @@ local function HookButtons()
     end
 end
 
-local events = CreateFrame("Frame")
-
-function Drawer.Open()
-    if borrowed or not CanBorrow() then
-        return
-    end
-    borrowed = {
-        isHorizontal = MicroMenu.isHorizontal,
-        stride = MicroMenu.stride,
-        layoutFramesGoingRight = MicroMenu.layoutFramesGoingRight,
-        layoutFramesGoingUp = MicroMenu.layoutFramesGoingUp,
-        -- Shown here even if it was hidden itself; hidden again on closing.
-        hidden = not MicroMenu:IsShown(),
-    }
-    HookButtons()
-    MicroMenu:SetParent(drawer)
-    MicroMenu:Show()
-    -- A grid of up to four a row, filled left to right from the bottom row
-    -- up, its bottom right corner beside the button's bottom left.
+-- Lays the bar out as the drawer: a grid of up to four a row, filled left to
+-- right from the bottom row up, its bottom right corner beside the button's
+-- bottom left. Done on every open: Edit Mode sets the bar's orientation
+-- again whenever it loads its menu bar settings.
+local function LayOut()
     MicroMenu.isHorizontal = true
     MicroMenu.stride = COLUMNS
     MicroMenu.layoutFramesGoingRight = true
     MicroMenu.layoutFramesGoingUp = true
     MicroMenu:ClearAllPoints()
     MicroMenu:SetPoint("BOTTOMRIGHT", button, "BOTTOMLEFT", -GAP, 0)
-    drawer:Show()
     MicroMenu:Layout()
+end
+
+-- Takes the bar from its usual place, unless the game has it elsewhere (a
+-- vehicle's bar, a pet battle): it's taken when the game gives it back.
+function Drawer.Take()
+    if MicroMenu == nil or MicroMenuContainer == nil or MicroMenu:GetParent() ~= MicroMenuContainer then
+        return
+    end
+    drawer:Hide()
+    MicroMenu:SetParent(drawer)
+    MicroMenu:Show()
+    MicroMenuContainer:Hide()
+    HookButtons()
+    LayOut()
+end
+
+local events = CreateFrame("Frame")
+
+function Drawer.Open()
+    if drawer:IsShown() or not Holding() then
+        return
+    end
+    if EditModeManagerFrame and EditModeManagerFrame:IsEditModeActive() then
+        return
+    end
+    drawer:Show()
+    LayOut()
     button:LockHighlight()
     events:RegisterEvent("GLOBAL_MOUSE_DOWN")
 end
 
 function Drawer.Close()
-    local before = borrowed
-    if before == nil then
-        return
-    end
-    borrowed = nil
     events:UnregisterEvent("GLOBAL_MOUSE_DOWN")
     button:UnlockHighlight()
     drawer:Hide()
-    -- Unless the game took it back first (a vehicle, a pet battle): then its
-    -- own code lays it out again.
-    if MicroMenu:GetParent() == drawer then
-        MicroMenu:SetParent(MicroMenuContainer)
-        MicroMenu.isHorizontal = before.isHorizontal
-        MicroMenu.stride = before.stride
-        MicroMenu.layoutFramesGoingRight = before.layoutFramesGoingRight
-        MicroMenu.layoutFramesGoingUp = before.layoutFramesGoingUp
-        -- Lays the bar out again and anchors it back to its container.
-        MicroMenuContainer:Layout()
-        if before.hidden then
-            MicroMenu:Hide()
-        end
-    end
 end
 
 function Drawer.Toggle()
-    if borrowed then
+    if drawer:IsShown() then
         Drawer.Close()
     else
         Drawer.Open()
@@ -190,12 +176,17 @@ drawer:SetScript("OnHide", Drawer.Close)
 -- A click anywhere but the button (which toggles it) or the drawer (whose
 -- buttons close it once chosen) closes it. GLOBAL_MOUSE_DOWN fires for any
 -- click, the game world included.
-events:SetScript("OnEvent", function()
+events:SetScript("OnEvent", function(_, event)
+    if event == "PLAYER_LOGIN" then
+        Drawer.Take()
+        return
+    end
     if button:IsMouseOver() or MicroMenu:IsMouseOver() then
         return
     end
     Drawer.Close()
 end)
+events:RegisterEvent("PLAYER_LOGIN")
 
 button:SetScript("OnClick", function()
     GameTooltip:Hide()
@@ -212,11 +203,11 @@ button:SetScript("OnLeave", function()
     GameTooltip:Hide()
 end)
 
--- When the game takes the bar for a vehicle or pet battle, or puts it back,
--- while the drawer has it: the drawer closes and leaves it to the game.
+-- A vehicle or pet battle takes the bar: the drawer closes. When the game
+-- gives it back to its usual place, the drawer takes it again.
 if MicroMenu then
     hooksecurefunc(MicroMenu, "OverrideMicroMenuPosition", Drawer.Close)
-    hooksecurefunc(MicroMenu, "ResetMicroMenuPosition", Drawer.Close)
+    hooksecurefunc(MicroMenu, "ResetMicroMenuPosition", Drawer.Take)
 end
 
 MenuBarButton.ApplyPlacement()
