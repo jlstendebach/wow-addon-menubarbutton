@@ -83,4 +83,7 @@ Copied from Vendor Profit: versions from commit messages on merge to `main`,
   slider look right built outside Edit Mode, that layout switches move the
   button, and that nothing reports blocked actions (taint) after using the
   drawer, especially entering a vehicle in combat.
-- **The icon** is a placeholder.
+- **The icon** (2026-11-30): a cog (`INV_Misc_Gear_01`) in the action
+  button border, replacing the backpack placeholder. The game's own menu bar
+  art was passed over: each piece is one of the drawer's buttons, so it
+  would look like a copy of that one. To check in game.

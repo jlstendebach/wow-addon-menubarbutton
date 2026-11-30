@@ -67,6 +67,9 @@ check("loads, with a button named MenuBarButton", ev(lua, "MenuBarButton ~= nil 
 check("starts in the middle of the screen at full size",
       ev(lua, "select(1, MenuBarButton:GetPoint()) == 'CENTER' and select(4, MenuBarButton:GetPoint()) == 0 "
               "and select(5, MenuBarButton:GetPoint()) == 0 and MenuBarButton:GetScale() == 1"))
+check("the button's icon is the cog, and the addon list shows it too",
+      ev(lua, "MenuBarButton.__normal") == "Interface\\Icons\\INV_Misc_Gear_01"
+      and "## IconTexture: Interface\\Icons\\INV_Misc_Gear_01" in TOC)
 check("the drawer starts closed", ev(lua, "not MBB.Drawer.IsOpen() and not MenuBarButtonDrawer:IsShown()"))
 check("Escape knows the drawer", ev(lua, "UISpecialFrames[1] == 'MenuBarButtonDrawer'"))
 

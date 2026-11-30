@@ -4,7 +4,7 @@
 ## Author: Josh
 ## Version: @project-version@
 ## SavedVariables: MenuBarButtonDB
-## IconTexture: Interface\Buttons\Button-Backpack-Up
+## IconTexture: Interface\Icons\INV_Misc_Gear_01
 
 # Load order matters: a file can only use, as it loads, files above it.
 Core.lua

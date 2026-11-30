@@ -16,7 +16,11 @@ local Frame = {}
 Frame.__index = Frame
 
 local function Texture()
-    return { SetVertexColor = function() end, SetTexture = function() end }
+    local t = {}
+    for _, m in ipairs({ "SetVertexColor", "SetTexture", "SetTexCoord", "SetSize", "SetPoint", "SetAllPoints" }) do
+        t[m] = function() end
+    end
+    return t
 end
 
 local function FontString()
@@ -52,7 +56,8 @@ function Frame:SetClampedToScreen() end
 function Frame:SetMovable(m) self.__movable = m end
 function Frame:EnableMouse() end
 function Frame:RegisterForClicks() end
-function Frame:SetNormalTexture(t) self.__normal = t end
+function Frame:SetNormalTexture(t) self.__normal = t; self.__normalTexture = Texture() end
+function Frame:GetNormalTexture() return self.__normalTexture end
 function Frame:SetPushedTexture() self.__pushed = Texture() end
 function Frame:GetPushedTexture() return self.__pushed end
 function Frame:SetHighlightTexture() end

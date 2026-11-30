@@ -22,8 +22,10 @@ local L = MenuBarButton.L
 local COLUMNS = 4
 local GAP = 10
 local SIZE = 40
--- A placeholder until the button gets an icon of its own.
-local ICON = "Interface\\Buttons\\Button-Backpack-Up"
+-- A cog: reads as "the game's menus" at a glance, and isn't any of the
+-- buttons in the drawer (the game's own menu bar art would look like a
+-- second copy of one of them).
+local ICON = "Interface\\Icons\\INV_Misc_Gear_01"
 
 local button = CreateFrame("Button", "MenuBarButton", UIParent)
 button:SetSize(SIZE, SIZE)
@@ -31,10 +33,19 @@ button:SetFrameStrata("MEDIUM")
 button:SetClampedToScreen(true)
 button:SetMovable(true)
 button:RegisterForClicks("LeftButtonUp")
+-- Framed like an action button: the icon with its own edge trimmed off,
+-- inside the game's square button border.
 button:SetNormalTexture(ICON)
+button:GetNormalTexture():SetTexCoord(0.08, 0.92, 0.08, 0.92)
 button:SetPushedTexture(ICON)
+button:GetPushedTexture():SetTexCoord(0.08, 0.92, 0.08, 0.92)
 button:GetPushedTexture():SetVertexColor(0.7, 0.7, 0.7)
 button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+-- The border's art is 64 square around a 36 square button.
+local border = button:CreateTexture(nil, "OVERLAY")
+border:SetTexture("Interface\\Buttons\\UI-Quickslot2")
+border:SetSize(SIZE * 64 / 36, SIZE * 64 / 36)
+border:SetPoint("CENTER")
 MenuBarButton.Button = button
 
 -- Holds the menu bar while it's borrowed. A child of the button, so the
