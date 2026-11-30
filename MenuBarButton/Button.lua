@@ -32,11 +32,15 @@ button:SetMovable(true)
 button:RegisterForClicks("LeftButtonUp")
 
 -- The picture: your character's portrait, as on the menu bar's Character
--- button, cropped to a square around the face (the game's crop there is for
--- a taller button), inside the game's square action button border.
+-- button, inside the game's square action button border. Centered, with a
+-- little trimmed off each edge. The game draws portraits round, so the
+-- corners show the dark slot behind it.
 local portrait = button:CreateTexture(nil, "ARTWORK")
 portrait:SetAllPoints(button)
-portrait:SetTexCoord(0.15, 0.85, 0.1, 0.8)
+portrait:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+local slot = button:CreateTexture(nil, "BACKGROUND")
+slot:SetAllPoints(button)
+slot:SetColorTexture(0, 0, 0, 0.75)
 
 -- Drawn again when the character's look changes (gear, shapeshift) and
 -- once the world is loaded (it can be blank before).

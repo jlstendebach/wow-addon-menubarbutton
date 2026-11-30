@@ -95,7 +95,9 @@ Copied from Vendor Profit: versions from commit messages on merge to `main`,
   button, and that nothing reports blocked actions (taint) after using the
   drawer, especially entering a vehicle in combat.
 - **The icon** (2026-11-30): your character's portrait, as on the menu
-  bar's Character button, in the action button border (Josh's pick). It
+  bar's Character button, in the action button border (Josh's pick),
+  centered and zoomed out (first cropped tight around the face; Josh: zoom
+  out and center), on a dark slot for the round portrait's corners. It
   appears twice while the drawer is open (the drawer's Character button is
   at the far end of its bottom row). Tried before it: the backpack
   placeholder; a cog (the picture wasn't right, the border was); the menu
