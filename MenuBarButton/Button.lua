@@ -23,10 +23,16 @@ local L = MenuBarButton.L
 local COLUMNS = 4
 local GAP = 10
 local SIZE = 40
--- A cog: reads as "the game's menus" at a glance, and isn't any of the
--- buttons in the drawer (the game's own menu bar art would look like a
--- second copy of one of them).
-local ICON = "Interface\\Icons\\INV_Misc_Gear_01"
+-- The picture: the menu bar in miniature, four of its own buttons in a 2 by
+-- 2 grid, so it reads as "the menu bar, folded up" and matches the drawer's
+-- art. Picked for clear shapes: Quest Log (!), Spellbook, Collections
+-- (horseshoe) and the Game Menu (?).
+local MINIATURES = { "Questlog", "SpellbookAbilities", "Collections", "GameMenu" }
+-- The space inside the border, and between the little buttons.
+local INSET = 2
+local SPACING = 1
+-- If the game ever lacks that art: a cog.
+local FALLBACK_ICON = "Interface\\Icons\\INV_Misc_Gear_01"
 
 local button = CreateFrame("Button", "MenuBarButton", UIParent)
 button:SetSize(SIZE, SIZE)
@@ -34,13 +40,53 @@ button:SetFrameStrata("MEDIUM")
 button:SetClampedToScreen(true)
 button:SetMovable(true)
 button:RegisterForClicks("LeftButtonUp")
--- Framed like an action button: the icon with its own edge trimmed off,
--- inside the game's square button border.
-button:SetNormalTexture(ICON)
-button:GetNormalTexture():SetTexCoord(0.08, 0.92, 0.08, 0.92)
-button:SetPushedTexture(ICON)
-button:GetPushedTexture():SetTexCoord(0.08, 0.92, 0.08, 0.92)
-button:GetPushedTexture():SetVertexColor(0.7, 0.7, 0.7)
+
+-- Each little button keeps its art's shape, centered in its quarter.
+local miniatures = {}
+local cell = (SIZE - 2 * INSET - SPACING) / 2
+for i, name in ipairs(MINIATURES) do
+    local atlas = "UI-HUD-MicroMenu-" .. name .. "-Up"
+    local info = C_Texture.GetAtlasInfo(atlas)
+    if info and info.width > 0 and info.height > 0 then
+        local fit = math.min(cell / info.width, cell / info.height)
+        local column, row = (i - 1) % 2, math.floor((i - 1) / 2)
+        local texture = button:CreateTexture(nil, "ARTWORK")
+        texture:SetAtlas(atlas)
+        texture:SetSize(info.width * fit, info.height * fit)
+        texture:SetPoint("CENTER", button, "TOPLEFT",
+            INSET + column * (cell + SPACING) + cell / 2, -(INSET + row * (cell + SPACING) + cell / 2))
+        miniatures[#miniatures + 1] = texture
+    end
+end
+
+-- Framed like an action button: a dark slot inside the game's square button
+-- border.
+local slot = button:CreateTexture(nil, "BACKGROUND")
+slot:SetAllPoints(button)
+if #miniatures == #MINIATURES then
+    slot:SetColorTexture(0, 0, 0, 0.75)
+    -- Pressed: the little buttons dim, as an action button's icon does.
+    button:SetScript("OnMouseDown", function()
+        for _, texture in ipairs(miniatures) do
+            texture:SetVertexColor(0.7, 0.7, 0.7)
+        end
+    end)
+    button:SetScript("OnMouseUp", function()
+        for _, texture in ipairs(miniatures) do
+            texture:SetVertexColor(1, 1, 1)
+        end
+    end)
+else
+    for _, texture in ipairs(miniatures) do
+        texture:Hide()
+    end
+    miniatures = {}
+    slot:SetTexture(FALLBACK_ICON)
+    slot:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    button:SetPushedTexture(FALLBACK_ICON)
+    button:GetPushedTexture():SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    button:GetPushedTexture():SetVertexColor(0.7, 0.7, 0.7)
+end
 button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
 -- The border's art is 64 square around a 36 square button.
 local border = button:CreateTexture(nil, "OVERLAY")

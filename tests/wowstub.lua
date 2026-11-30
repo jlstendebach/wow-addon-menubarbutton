@@ -16,10 +16,16 @@ local Frame = {}
 Frame.__index = Frame
 
 local function Texture()
-    local t = {}
-    for _, m in ipairs({ "SetVertexColor", "SetTexture", "SetTexCoord", "SetSize", "SetPoint", "SetAllPoints" }) do
+    local t = { __shown = true }
+    for _, m in ipairs({ "SetTexCoord", "SetPoint", "SetAllPoints" }) do
         t[m] = function() end
     end
+    function t:SetTexture(file) self.__file = file end
+    function t:SetColorTexture(r, g, b, a) self.__color = { r, g, b, a } end
+    function t:SetAtlas(atlas) self.__atlas = atlas end
+    function t:SetSize(w, h) self.__w, self.__h = w, h end
+    function t:SetVertexColor(r) self.__dim = r end
+    function t:Hide() self.__shown = false end
     return t
 end
 
@@ -66,7 +72,12 @@ function Frame:UnlockHighlight() self.__locked = false end
 function Frame:SetText(t) self.__text = t end
 function Frame:GetText() return self.__text end
 function Frame:CreateFontString() return FontString() end
-function Frame:CreateTexture() return Texture() end
+function Frame:CreateTexture()
+    local texture = Texture()
+    self.__textures = self.__textures or {}
+    table.insert(self.__textures, texture)
+    return texture
+end
 
 function Frame:SetScale(s) self.__scale = s end
 function Frame:GetScale() return self.__scale end
@@ -371,6 +382,14 @@ function hooksecurefunc(target, name, fn)
         fn(...)
         return unpack(results)
     end
+end
+
+-- The game's texture atlases: the micro menu's button art (stub.noAtlases:
+-- the game doesn't have it).
+C_Texture = {}
+function C_Texture.GetAtlasInfo(atlas)
+    if stub.noAtlases or not atlas:find("^UI%-HUD%-MicroMenu%-") then return nil end
+    return { width = 32, height = 40 }
 end
 
 C_AddOns = {}
