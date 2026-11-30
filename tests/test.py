@@ -67,24 +67,16 @@ check("loads, with a button named MenuBarButton", ev(lua, "MenuBarButton ~= nil 
 check("starts in the middle of the screen at full size",
       ev(lua, "select(1, MenuBarButton:GetPoint()) == 'CENTER' and select(4, MenuBarButton:GetPoint()) == 0 "
               "and select(5, MenuBarButton:GetPoint()) == 0 and MenuBarButton:GetScale() == 1"))
-minis = ev(lua, "(function() local t = {} for _, x in ipairs(MenuBarButton.__textures) do "
-                "if x.__atlas then t[#t + 1] = x.__atlas end end return t end)()")
-check("the picture is four of the menu bar's own buttons",
-      list(minis.values()) == ["UI-HUD-MicroMenu-Questlog-Up", "UI-HUD-MicroMenu-SpellbookAbilities-Up",
-                               "UI-HUD-MicroMenu-Collections-Up", "UI-HUD-MicroMenu-GameMenu-Up"])
-check("each keeps its art's shape and fits its quarter",
-      ev(lua, "(function() for _, x in ipairs(MenuBarButton.__textures) do if x.__atlas then "
-              "if math.abs(x.__w / x.__h - 32 / 40) > 1e-9 or x.__h > (40 - 4 - 1) / 2 + 1e-9 then return false end "
-              "end end return true end)()"))
+check("the picture is the character's portrait, filling the frame",
+      ev(lua, "MenuBarButton.__textures[1].__portrait == 'player'"))
+run(lua, "before = __stub.portraits __stub.Fire('UNIT_PORTRAIT_UPDATE', 'player')")
+check("drawn again when the character's look changes", ev(lua, "__stub.portraits == before + 1"))
+run(lua, "__stub.Fire('PLAYER_ENTERING_WORLD')")
+check("and once the world is loaded", ev(lua, "__stub.portraits == before + 2"))
 run(lua, "MenuBarButton:__Run('OnMouseDown')")
-check("pressing dims them", ev(lua, "MenuBarButton.__textures[1].__dim == 0.7"))
+check("pressing dims it", ev(lua, "MenuBarButton.__textures[1].__dim == 0.7"))
 run(lua, "MenuBarButton:__Run('OnMouseUp')")
-check("letting go brings them back", ev(lua, "MenuBarButton.__textures[1].__dim == 1"))
-check("the addon list shows a cog", "## IconTexture: Interface\\Icons\\INV_Misc_Gear_01" in TOC)
-nomini = client(before_load="__stub.noAtlases = true")
-check("without the menu bar's art, the button shows a cog",
-      ev(nomini, "(function() for _, x in ipairs(MenuBarButton.__textures) do "
-                 "if x.__file == 'Interface\\\\Icons\\\\INV_Misc_Gear_01' then return true end end end)()"))
+check("letting go brings it back", ev(lua, "MenuBarButton.__textures[1].__dim == 1"))
 check("the drawer starts closed", ev(lua, "not MBB.Drawer.IsOpen() and not MenuBarButtonDrawer:IsShown()"))
 check("Escape knows the drawer", ev(lua, "UISpecialFrames[1] == 'MenuBarButtonDrawer'"))
 

@@ -94,11 +94,10 @@ Copied from Vendor Profit: versions from commit messages on merge to `main`,
   slider look right built outside Edit Mode, that layout switches move the
   button, and that nothing reports blocked actions (taint) after using the
   drawer, especially entering a vehicle in combat.
-- **The icon** (2026-11-30): the menu bar in miniature, four of its own
-  buttons (Quest Log, Spellbook, Collections, Game Menu) in a 2 by 2 grid
-  on a dark slot, in the action button border: it reads as "the menu bar,
-  folded up" and matches the drawer's art. Tried first: the backpack
-  placeholder, then a cog (Josh: the border was right, the picture not;
-  the cog beat a scroll, book, bag and letter). Picked for clear shapes at
-  about 18 pixels each; to judge in game. A cog stands in if the game lacks
-  the menu bar's art, and is the addon list's icon.
+- **The icon** (2026-11-30): your character's portrait, as on the menu
+  bar's Character button, in the action button border (Josh's pick). It
+  appears twice while the drawer is open (the drawer's Character button is
+  at the far end of its bottom row). Tried before it: the backpack
+  placeholder; a cog (the picture wasn't right, the border was); the menu
+  bar in miniature, four of its buttons 2 by 2 (didn't look great). The cog
+  beat a scroll, book, bag and letter. The addon list's icon is the cog.

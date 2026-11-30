@@ -179,6 +179,7 @@ function Frame:IsMouseOver()
 end
 
 function Frame:RegisterEvent(e) self.__events[e] = true end
+function Frame:RegisterUnitEvent(e, unit) self.__events[e] = true; self.__unit = unit end
 function Frame:UnregisterEvent(e) self.__events[e] = nil end
 function Frame:IsEventRegistered(e) return self.__events[e] == true end
 
@@ -384,12 +385,11 @@ function hooksecurefunc(target, name, fn)
     end
 end
 
--- The game's texture atlases: the micro menu's button art (stub.noAtlases:
--- the game doesn't have it).
-C_Texture = {}
-function C_Texture.GetAtlasInfo(atlas)
-    if stub.noAtlases or not atlas:find("^UI%-HUD%-MicroMenu%-") then return nil end
-    return { width = 32, height = 40 }
+-- Portraits: which unit each texture shows, and how many times it's drawn.
+stub.portraits = 0
+function SetPortraitTexture(texture, unit)
+    texture.__portrait = unit
+    stub.portraits = stub.portraits + 1
 end
 
 C_AddOns = {}
