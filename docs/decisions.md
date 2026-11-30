@@ -46,8 +46,10 @@ tried again by accident.
   while open; clicks on the button or inside the drawer are left to their
   own clicks); Escape (`UISpecialFrames`); Edit Mode opening; anything that
   hides the drawer (Alt+Z), through its OnHide.
-- **The drawer is the button's child**, so sizing the button sizes the
-  drawer: one size to set.
+- **The drawer is the button's child** so it moves with it, but it's scaled
+  back by the button's size (2026-11-30, Josh's call): sizing the button
+  leaves the menu its usual size. It used to grow with the button, and the
+  slider was labelled with the game's menu bar size text.
 
 ## Edit Mode
 
@@ -73,7 +75,8 @@ tried again by accident.
   also hides and shows them while a window is open over Edit Mode.
 - **Saved as made**: Edit Mode's Save and Revert, and its snapping, don't
   cover the button.
-- **Size** 70% to 200% in 5% steps, the menu bar's own Edit Mode range.
+- **Button Size**, 70% to 200% in 5% steps (the menu bar's own Edit Mode
+  range): the button only, not the menu.
 - **Starts in the middle of the screen** (Josh's call, for now).
 
 ## Releases and workflow

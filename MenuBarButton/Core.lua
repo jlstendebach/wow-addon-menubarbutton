@@ -11,18 +11,18 @@ ns.MenuBarButton = MenuBarButton
 
 MenuBarButton.VERSION = C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version")
 
--- Text shown in game. The Edit Mode words come from the game's own strings
--- where it has them, so they match its Edit Mode (and its language).
+-- Text shown in game. Reset comes from the game's own strings, so it matches
+-- its Edit Mode (and its language).
 MenuBarButton.L = {
     TITLE = "Menu Bar Button",
     TOOLTIP = "Menu",
     TOOLTIP_HELP = "Click to open the menu bar.",
-    SIZE = HUD_EDIT_MODE_SETTING_MICRO_MENU_SIZE or "Size",
+    SIZE = "Button Size",
     RESET_POSITION = HUD_EDIT_MODE_RESET_POSITION or "Reset To Default Position",
 }
 
--- Where the button starts, and how big it can be (the menu bar's own Edit
--- Mode size range, so the two feel alike).
+-- Where the button starts, and how big it can be (the same range as the menu
+-- bar's own Edit Mode size).
 MenuBarButton.DEFAULT = { x = 0, y = 0, scale = 1 }
 MenuBarButton.MIN_SCALE = 0.7
 MenuBarButton.MAX_SCALE = 2

@@ -4,7 +4,7 @@ A World of Warcraft: Forever addon: one button that opens the game's menu bar (C
 
 - **Click the button** to open the drawer: the menu bar's buttons, up to four a row, to the left of the button, growing up from its bottom edge.
 - **It closes** when you click the button again, choose one of its buttons, click anywhere else, press Escape, or open Edit Mode.
-- **Move and size it in Edit Mode.** It shows the usual selection box: drag it to move it, click it for its settings (size, and reset to the middle of the screen). Each Edit Mode layout keeps its own place and size.
+- **Move and size it in Edit Mode.** It shows the usual selection box: drag it to move it, click it for its settings (the button's size, and reset to the middle of the screen; the menu keeps its usual size). Each Edit Mode layout keeps its own place and size.
 
 The drawer replaces the regular menu bar at the bottom right: its buttons are only in the drawer. Turn the addon off to have the regular bar back; nothing about it is saved.
 

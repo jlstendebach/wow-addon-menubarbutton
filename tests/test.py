@@ -195,6 +195,7 @@ check("and saves where it is", ev(lua, "select(1, MBB.GetPlacement()) == -660 an
 check("anchored by its center again",
       ev(lua, "select(1, MenuBarButton:GetPoint()) == 'CENTER' and select(4, MenuBarButton:GetPoint()) == -660 "
               "and select(5, MenuBarButton:GetPoint()) == 360"))
+check("the slider is the button's size", ev(lua, "MBB.L.SIZE == 'Button Size'"))
 check("the dialog moves to the side with more room",
       ev(lua, "select(1, EM.dialog():GetPoint()) == 'LEFT'"))
 
@@ -204,10 +205,11 @@ check("the slider sizes the button", ev(lua, "MenuBarButton:GetScale() == 1.5 an
 check("keeping it where it was",
       ev(lua, "select(1, MBB.GetPlacement()) == -660 and select(2, MBB.GetPlacement()) == 360 "
               "and select(4, MenuBarButton:GetPoint()) == -440 and select(5, MenuBarButton:GetPoint()) == 240"))
-check("the drawer grows with it (it's the button's child)", ev(lua, "MenuBarButtonDrawer:GetEffectiveScale() == 1.5"))
+check("the menu keeps its usual size", ev(lua, "math.abs(MicroMenu:GetEffectiveScale() - 1) < 1e-9"))
 run(lua, "EM.slider():SetValue(104.99)")
 check("sizes snap to the slider's steps", ev(lua, "math.abs(MenuBarButton:GetScale() - 1.05) < 1e-9"))
 run(lua, "EM.reset():__Run('OnClick')")
+check("at every size", ev(lua, "math.abs(MicroMenu:GetEffectiveScale() - 1) < 1e-9"))
 check("Reset puts it back in the middle, keeping its size",
       ev(lua, "select(1, MBB.GetPlacement()) == 0 and select(2, MBB.GetPlacement()) == 0 "
               "and math.abs(MenuBarButton:GetScale() - 1.05) < 1e-9 and select(4, MenuBarButton:GetPoint()) == 0"))

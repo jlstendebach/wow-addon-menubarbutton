@@ -49,9 +49,10 @@ border:SetSize(SIZE * 64 / 36, SIZE * 64 / 36)
 border:SetPoint("CENTER")
 MenuBarButton.Button = button
 
--- Holds the menu bar, shown while open. A child of the button, so the
--- drawer grows and shrinks with it. Named so Escape can close it
--- (UISpecialFrames).
+-- Holds the menu bar, shown while open. A child of the button, so it moves
+-- with it, but scaled back to the button's parent's size (ApplyPlacement):
+-- sizing the button leaves the menu its usual size. Named so Escape can
+-- close it (UISpecialFrames).
 local drawer = CreateFrame("Frame", "MenuBarButtonDrawer", button)
 drawer:SetAllPoints(button)
 drawer:SetFrameStrata("HIGH")
@@ -64,6 +65,7 @@ tinsert(UISpecialFrames, "MenuBarButtonDrawer")
 function MenuBarButton.ApplyPlacement()
     local x, y, scale = MenuBarButton.GetPlacement()
     button:SetScale(scale)
+    drawer:SetScale(1 / scale)
     button:ClearAllPoints()
     -- Offsets are in the button's own (scaled) units.
     button:SetPoint("CENTER", UIParent, "CENTER", x / scale, y / scale)
