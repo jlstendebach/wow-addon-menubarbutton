@@ -147,16 +147,22 @@ reset:SetScript("OnClick", function()
     PlaceDialog()
 end)
 
--- Edit Mode opening and closing.
-EventRegistry:RegisterCallback("EditMode.Enter", function()
+-- Edit Mode opening and closing: when the game shows or hides its own
+-- frames' selection boxes. Not the "EditMode.Enter" and "EditMode.Exit"
+-- events: the game sends those last, after setting up its other Edit Mode
+-- frames, so any error there (another addon moving one of them) and they
+-- never come. Showing the boxes is the first thing it does. It also hides
+-- and shows them, without those events, while a window is open over Edit
+-- Mode.
+hooksecurefunc(EditModeManagerFrame, "ShowSystemSelections", function()
     MenuBarButton.Drawer.Close()
     selection:ShowHighlighted()
-end, owner)
+end)
 
-EventRegistry:RegisterCallback("EditMode.Exit", function()
+hooksecurefunc(EditModeManagerFrame, "HideSystemSelections", function()
     dialog:Hide()
     selection:Hide()
-end, owner)
+end)
 
 -- Selecting one of the game's own frames lets go of the button.
 hooksecurefunc(EditModeManagerFrame, "SelectSystem", Deselect)

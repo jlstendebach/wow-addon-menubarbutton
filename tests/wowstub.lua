@@ -305,12 +305,20 @@ end
 EditModeManagerFrame = CreateFrame("Frame", "EditModeManagerFrame", UIParent)
 EditModeManagerFrame.editModeActive = false
 function EditModeManagerFrame:IsEditModeActive() return self.editModeActive end
+-- As the game does: selection boxes first, then its other Edit Mode frames
+-- (stub.brokenSetup: one of them errors, as when another addon has moved
+-- Status Bar 2), then the event.
+function EditModeManagerFrame:ShowSystemSelections() end
+function EditModeManagerFrame:HideSystemSelections() end
 function EditModeManagerFrame:EnterEditMode()
     self.editModeActive = true
+    self:ShowSystemSelections()
+    if stub.brokenSetup then error("attempt to call a nil value") end
     EventRegistry:TriggerEvent("EditMode.Enter")
 end
 function EditModeManagerFrame:ExitEditMode()
     self.editModeActive = false
+    self:HideSystemSelections()
     EventRegistry:TriggerEvent("EditMode.Exit")
 end
 function EditModeManagerFrame:SelectSystem(frame) self.selected = frame end

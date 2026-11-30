@@ -57,6 +57,13 @@ tried again by accident.
 - **Per layout**, by layout name, saved for the account, as the game's own
   frames are. Applied when Edit Mode loads or switches a layout (hooked on
   `UpdateLayoutInfo`).
+- **Shown with the game's own selection boxes** (2026-11-30): hooked on
+  `ShowSystemSelections` / `HideSystemSelections`, not the `EditMode.Enter`
+  / `EditMode.Exit` events. The game sends Enter last, after setting up its
+  other Edit Mode frames; in game, Edit Mode Plus had moved Status Bar 2
+  into its hider frame, Blizzard's setup errored on it, Enter never came and
+  the button got no box. Showing the boxes is the game's first step, and it
+  also hides and shows them while a window is open over Edit Mode.
 - **Saved as made**: Edit Mode's Save and Revert, and its snapping, don't
   cover the button.
 - **Size** 70% to 200% in 5% steps, the menu bar's own Edit Mode range.

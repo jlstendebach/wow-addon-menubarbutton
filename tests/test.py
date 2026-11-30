@@ -217,6 +217,21 @@ run(lua, "EditModeManagerFrame:EnterEditMode()")
 check("opening Edit Mode again shows it unselected",
       ev(lua, "EM.selection():IsShown() and not EM.selection():IsSelected() and not EM.dialog():IsShown()"))
 
+# --- Edit Mode broken by another addon -------------------------------------------
+lua = client()
+run(lua, "MBB.Drawer.Open() __stub.brokenSetup = true ok = pcall(EditModeManagerFrame.EnterEditMode, EditModeManagerFrame)")
+check("when the game's Edit Mode setup errors (another addon), the button still gets its box",
+      ev(lua, "not ok and EM.selection():IsShown() and not MBB.Drawer.IsOpen()"))
+run(lua, "EM.selection():__Run('OnMouseDown')")
+check("and can be selected", ev(lua, "EM.selection():IsSelected() and EM.dialog():IsShown()"))
+run(lua, "EditModeManagerFrame:ExitEditMode()")
+check("and the box goes when Edit Mode closes", ev(lua, "not EM.selection():IsShown() and not EM.dialog():IsShown()"))
+run(lua, "EditModeManagerFrame:ShowSystemSelections()")
+check("shown again when the game shows its boxes again (after a window over Edit Mode)",
+      ev(lua, "EM.selection():IsShown() and not EM.selection():IsSelected()"))
+run(lua, "EditModeManagerFrame:HideSystemSelections()")
+check("and hidden while the game hides them", ev(lua, "not EM.selection():IsShown()"))
+
 # --- Layouts ----------------------------------------------------------------------
 lua = client()
 run(lua, "__stub.UseLayout('Raid') EditModeManagerFrame:EnterEditMode() "
