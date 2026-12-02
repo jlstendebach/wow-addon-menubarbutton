@@ -96,15 +96,15 @@ check("drawn again when the character's look changes", ev(lua, "__stub.portraits
 run(lua, "__stub.Fire('PLAYER_ENTERING_WORLD')")
 check("and once the world is loaded", ev(lua, "__stub.portraits == before + 2"))
 run(lua, "MenuBarButtonFrame:__Run('OnMouseDown')")
-check("pressing dims it", ev(lua, "MenuBarButtonFrame.__textures[1].__dim == 0.7"))
+check("pressing dims it", ev(lua, "MenuBarButtonFrame.__textures[1].__vertexColor[1] == 0.7"))
 run(lua, "MenuBarButtonFrame:__Run('OnMouseUp')")
-check("letting go brings it back", ev(lua, "MenuBarButtonFrame.__textures[1].__dim == 1"))
+check("letting go brings it back", ev(lua, "MenuBarButtonFrame.__textures[1].__vertexColor[1] == 1"))
 check("the drawer starts closed", ev(lua, "not MenuBarButton.Button.IsOpen() and not MenuBarButtonDrawerFrame:IsShown()"))
 check("Escape knows the drawer", ev(lua, "UISpecialFrames[1] == 'MenuBarButtonDrawerFrame'"))
 
 run(lua, "MenuBarButtonFrame:__Run('OnEnter')")
-check("hovering shows a tooltip", ev(lua, "GameTooltip.owner == MenuBarButtonFrame and GameTooltip.lines[1] == MenuBarButton.L.TOOLTIP"
-                                         " and GameTooltip.lines[2] == MenuBarButton.L.TOOLTIP_HELP"))
+check("hovering shows a tooltip", ev(lua, "GameTooltip.owner == MenuBarButtonFrame and GameTooltip.lines[1].left == MenuBarButton.L.TOOLTIP"
+                                         " and GameTooltip.lines[2].left == MenuBarButton.L.TOOLTIP_HELP"))
 
 # --- Taking the bar --------------------------------------------------------------
 check("at login the drawer takes the game's menu bar", ev(lua, "MicroMenu:GetParent() == MenuBarButtonDrawerFrame"))
@@ -122,7 +122,7 @@ check("its bottom right beside the button's bottom left",
 run(lua, "__stub.MouseDown(MenuBarButtonFrame) __stub.Click(MenuBarButtonFrame)")
 check("clicking the button opens the drawer", ev(lua, "MenuBarButton.Button.IsOpen() and MicroMenu:IsVisible()"))
 check("the bar's usual place stays hidden", ev(lua, "not MicroMenuContainer:IsShown()"))
-check("the button stays lit while it's open", ev(lua, "MenuBarButtonFrame.__locked"))
+check("the button stays lit while it's open", ev(lua, "MenuBarButtonFrame.__lit"))
 check("listens for clicks elsewhere while open", ev(lua, "__stub.Listening('GLOBAL_MOUSE_DOWN')"))
 check("the tooltip goes away on clicking", ev(lua, "not GameTooltip:IsShown()"))
 
@@ -130,7 +130,7 @@ check("the tooltip goes away on clicking", ev(lua, "not GameTooltip:IsShown()"))
 run(lua, "__stub.MouseDown(MenuBarButtonFrame) __stub.Click(MenuBarButtonFrame)")
 check("clicking the button again closes it", ev(lua, "not MenuBarButton.Button.IsOpen() and not MicroMenu:IsVisible()"))
 check("the drawer keeps the bar", ev(lua, "MicroMenu:GetParent() == MenuBarButtonDrawerFrame and not MicroMenuContainer:IsShown()"))
-check("the button isn't lit once closed", ev(lua, "not MenuBarButtonFrame.__locked"))
+check("the button isn't lit once closed", ev(lua, "not MenuBarButtonFrame.__lit"))
 check("and stops listening for clicks", ev(lua, "not __stub.Listening('GLOBAL_MOUSE_DOWN')"))
 
 # --- Closing: choosing a menu button -------------------------------------------
@@ -150,7 +150,7 @@ run(lua, "MenuBarButton.Button.Open() __stub.MouseDown(GameTooltip)")
 check("clicking another frame closes it", ev(lua, "not MenuBarButton.Button.IsOpen()"))
 
 # --- Closing: Escape, hiding the UI -------------------------------------------
-run(lua, "MenuBarButton.Button.Open() __stub.Escape()")
+run(lua, "MenuBarButton.Button.Open() __stub.PressEscape()")
 check("Escape closes it", ev(lua, "not MenuBarButton.Button.IsOpen() and not __stub.Listening('GLOBAL_MOUSE_DOWN')"))
 run(lua, "MenuBarButton.Button.Open() UIParent:Hide()")
 check("hiding the UI (Alt+Z) closes it", ev(lua, "not MenuBarButton.Button.IsOpen() and not __stub.Listening('GLOBAL_MOUSE_DOWN')"))
@@ -218,7 +218,7 @@ check("the dialog's close button lets go of it", ev(lua, "not MenuBarButton.Edit
 # --- Edit Mode: moving -------------------------------------------------------------
 run(lua, "MenuBarButton.EditMode._test.Selection():__Run('OnDragStart')")
 check("dragging selects it and moves the button", ev(lua, "MenuBarButton.EditMode._test.Selection():IsSelected() and MenuBarButtonFrame.__moving"))
-run(lua, "__stub.DragTo(MenuBarButtonFrame, 300, 900) MenuBarButton.EditMode._test.Selection():__Run('OnDragStop')")
+run(lua, "__stub.dragTo = { 300, 900 } MenuBarButton.EditMode._test.Selection():__Run('OnDragStop') __stub.dragTo = nil")
 check("dropping it stops moving it", ev(lua, "not MenuBarButtonFrame.__moving"))
 check("and saves where it is", ev(lua, "select(1, MenuBarButton.Placement.Get()) == -660 and select(2, MenuBarButton.Placement.Get()) == 360"))
 check("anchored by its center again",
@@ -270,7 +270,7 @@ check("and hidden while the game hides them", ev(lua, "not MenuBarButton.EditMod
 # --- Layouts ----------------------------------------------------------------------
 lua = client()
 run(lua, "__stub.UseLayout('Raid') EditModeManagerFrame:EnterEditMode() "
-         "__stub.DragTo(MenuBarButtonFrame, 1600, 200) MenuBarButton.EditMode._test.Selection():__Run('OnDragStop')")
+         "__stub.Drag(MenuBarButton.EditMode._test.Selection(), 1600, 200)")
 check("each layout keeps its own place", ev(lua, "MenuBarButtonDB.layouts.Raid.x == 640 and MenuBarButtonDB.layouts.Raid.y == -340"))
 run(lua, "__stub.UseLayout('Modern')")
 check("switching layout moves the button to that layout's place (the middle, unset)",

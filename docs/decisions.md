@@ -92,6 +92,10 @@ messages on merge to `main`,
   template's `CLAUDE.md`. Frames renamed so none carries the addon's own
   name (a global `MenuBarButton` looked like the addon table the rules
   forbid). No events bus or slash command: nothing needs them yet.
+  Later that day, after the playbook said to merge rather than replace:
+  the test stub is the template's, with this addon's pieces after it
+  (children, scale, anchors, hooks, the mouse, the micro menu and Edit
+  Mode), and the deploy flag named after the addon (`MENUBARBUTTON_UPDATING`).
 
 ## Open items
 
