@@ -81,7 +81,9 @@ tried again by accident.
 
 ## Releases and workflow
 
-Copied from Vendor Profit: versions from commit messages on merge to `main`,
+The playbook's (`wow-addon-development`, `template/`; first copied from Vendor
+Profit before the playbook had its own repository): versions from commit
+messages on merge to `main`,
 `deploy.bat` with styled output and version stamping, `update.bat`.
 
 ## Open items

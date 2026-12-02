@@ -10,6 +10,12 @@ tried and dropped: read both before changing anything.
 
 It's meant to stay small. A new feature has to earn its place.
 
+This addon is built the way all of Josh's addons are: read
+`C:\Users\Josh\Dropbox\Projects\personal\wow-addon-development\playbook.md`
+(and its `forever-notes.md` and `ui-principles.md`) before starting work.
+Tooling and tests come from its `template/`. When you learn something about
+the game, or a better way to work, say so, so it can be added there.
+
 ## Rules
 
 - **No other addons, no libraries.** It needs nothing but the game. Build
