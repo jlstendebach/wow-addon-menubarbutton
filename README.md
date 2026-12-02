@@ -17,7 +17,7 @@ wow-addon-menubarbutton/
     MenuBarButton/    <- the addon; copy this folder as-is
     tests/            <- stubbed-client tests
     scripts/          <- release versioning and version stamping
-    docs/             <- why things are the way they are
+    docs/             <- architecture and decisions
     .github/          <- the test and release workflows
     deploy.bat        <- copies the addon into WoW (development)
     update.bat        <- brings your branch up to date with main, then deploys
@@ -36,11 +36,28 @@ set "ADDONS=D:\Games\World of Warcraft\_forever_\Interface\AddOns"
 
 ## How it works
 
+Files, one folder per module (`docs/architecture.md`), in `MenuBarButton/`:
+
+**`Core/`**: what every part of the addon shares.
+
 | File | What it does |
-|---|---|
-| `Core.lua` | The in-game text, and the button's saved place and size for each Edit Mode layout (`MenuBarButtonDB`, for the account). |
-| `Button.lua` | The button and its drawer. |
-| `EditMode.lua` | The button's Edit Mode selection box and settings dialog. |
+| --- | --- |
+| `Core.lua` | The in-game text and the version |
+
+**`Button/`**: the button and its drawer.
+
+| File | What it does |
+| --- | --- |
+| `Placement.lua` | Where the button is and how big, saved for each Edit Mode layout |
+| `Button.lua` | The button (its portrait picture, tooltip, click) and the drawer that holds the menu bar |
+
+**`EditMode/`**: the button's Edit Mode settings.
+
+| File | What it does |
+| --- | --- |
+| `EditMode.lua` | The button's Edit Mode selection box and settings dialog (Button Size, Reset To Default Position) |
+
+Saved data (`MenuBarButtonDB`, for the account): `layouts`, the button's place and size for each Edit Mode layout by name: `x` and `y` (its center's offset from the screen's center) and `scale`. Nothing about the menu bar is saved.
 
 **The drawer** holds the game's own menu bar (`MicroMenu`) instead of copies of its buttons, so they keep their alert glows, tooltips, keybinds and what they open. At login it takes the bar from its usual place, hides that place (the bar's Edit Mode container), and lays the bar out as a grid up to four wide, filled left to right from the bottom row up; opening and closing just shows and hides the drawer. The game itself moves the bar the same way for vehicles and pet battles: the drawer closes when it does, doesn't open while the game has the bar, and takes it back when the game returns it. A click anywhere is noticed with the game's `GLOBAL_MOUSE_DOWN` event, only listened for while the drawer is open; Escape closes it through `UISpecialFrames`.
 

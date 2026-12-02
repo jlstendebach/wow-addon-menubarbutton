@@ -1,10 +1,18 @@
--- A minimal WoW client stub: just enough to load Menu Bar Button and drive
--- the game's micro menu and Edit Mode the way the real UI does (modelled on
--- the game's own code, Blizzard_MicroMenu and Blizzard_EditMode, from the
--- WoW: Forever client). It is not the client: anything it passes still
--- needs checking in game.
+-- A minimal WoW: Forever client: just enough to load the addon and drive it
+-- from tests/test.py, the game's micro menu and Edit Mode the way its own
+-- code does (Blizzard_MicroMenu and Blizzard_EditMode, build 1.60.1 (71139):
+-- docs/architecture.md, "The game's code we rely on"). Not the real client:
+-- anything here still needs checking in game. Grow it as the addon uses more
+-- of the game, keeping each piece as small as the tests need, and say in a
+-- comment what it stands in for and any game quirk it copies.
 local stub = {}
 _G.__stub = stub
+
+-- Errors reported to the game's error handler (a broken script, a hook).
+stub.errors = {}
+function geterrorhandler()
+    return function(message) table.insert(stub.errors, message) end
+end
 
 stub.metadata = {}
 stub.mouseOver = nil      -- the frame the mouse is over (IsMouseOver)

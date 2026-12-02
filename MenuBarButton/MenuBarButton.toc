@@ -7,6 +7,8 @@
 ## IconTexture: Interface\Icons\INV_Misc_Gear_01
 
 # Load order matters: a file can only use, as it loads, files above it.
-Core.lua
-Button.lua
-EditMode.lua
+# Each module has its own folder (docs/architecture.md).
+Core\Core.lua
+Button\Placement.lua
+Button\Button.lua
+EditMode\EditMode.lua

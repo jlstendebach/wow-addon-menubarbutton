@@ -12,7 +12,12 @@
 local _, ns = ...
 local MenuBarButton = ns.MenuBarButton
 local L = MenuBarButton.L
-local button = MenuBarButton.Button
+local Button = MenuBarButton.Button
+local Placement = MenuBarButton.Placement
+local button = Button.Frame()
+
+local EditMode = {}
+MenuBarButton.EditMode = EditMode
 
 local owner = {}
 local selection, dialog, slider
@@ -37,11 +42,11 @@ local function PlaceDialog()
 end
 
 local function FillDialog()
-    local _, _, scale = MenuBarButton.GetPlacement()
-    local steps = (MenuBarButton.MAX_SCALE - MenuBarButton.MIN_SCALE) / MenuBarButton.SCALE_STEP
+    local _, _, scale = Placement.Get()
+    local steps = (Placement.MAX_SCALE - Placement.MIN_SCALE) / Placement.SCALE_STEP
     local right = MinimalSliderWithSteppersMixin.Label.Right
     filling = true
-    slider:Init(scale * 100, MenuBarButton.MIN_SCALE * 100, MenuBarButton.MAX_SCALE * 100,
+    slider:Init(scale * 100, Placement.MIN_SCALE * 100, Placement.MAX_SCALE * 100,
         math.floor(steps + 0.5), {
             [right] = CreateMinimalSliderFormatter(right, function(value)
                 return FormatPercentage(value / 100, true)
@@ -77,9 +82,9 @@ local function OnSizeChanged(_, value)
         return
     end
     -- The slider can land between steps (104.99...): round to a step.
-    local percentStep = MenuBarButton.SCALE_STEP * 100
+    local percentStep = Placement.SCALE_STEP * 100
     local percent = math.floor(value / percentStep + 0.5) * percentStep
-    MenuBarButton.SavePlacement(percent / 100)
+    Button.SavePlacement(percent / 100)
     PlaceDialog()
 end
 
@@ -100,14 +105,14 @@ selection:SetScript("OnDragStart", function()
 end)
 selection:SetScript("OnDragStop", function()
     button:StopMovingOrSizing()
-    MenuBarButton.SavePlacement()
+    Button.SavePlacement()
     PlaceDialog()
 end)
 selection:Hide()
 
 -- The settings dialog, like the game's Edit Mode dialog: its translucent
 -- border, title, close button and slider.
-dialog = CreateFrame("Frame", "MenuBarButtonEditModeDialog", UIParent)
+dialog = CreateFrame("Frame", "MenuBarButtonEditModePanel", UIParent)
 dialog:SetSize(340, 130)
 dialog:SetFrameStrata("DIALOG")
 dialog:SetFrameLevel(200)
@@ -142,8 +147,8 @@ reset:SetSize(220, 22)
 reset:SetPoint("BOTTOM", 0, 18)
 reset:SetText(L.RESET_POSITION)
 reset:SetScript("OnClick", function()
-    MenuBarButton.ResetPosition()
-    MenuBarButton.ApplyPlacement()
+    Placement.Reset()
+    Button.ApplyPlacement()
     PlaceDialog()
 end)
 
@@ -155,7 +160,7 @@ end)
 -- and shows them, without those events, while a window is open over Edit
 -- Mode.
 hooksecurefunc(EditModeManagerFrame, "ShowSystemSelections", function()
-    MenuBarButton.Drawer.Close()
+    Button.Close()
     selection:ShowHighlighted()
 end)
 
@@ -170,7 +175,7 @@ hooksecurefunc(EditModeManagerFrame, "SelectSystem", Deselect)
 -- A layout was loaded or switched to: put the button where that layout has
 -- it.
 hooksecurefunc(EditModeManagerFrame, "UpdateLayoutInfo", function()
-    MenuBarButton.ApplyPlacement()
+    Button.ApplyPlacement()
     if dialog:IsShown() then
         FillDialog()
     end
@@ -180,11 +185,12 @@ end)
 -- told Edit Mode which it is yet).
 local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN")
-events:SetScript("OnEvent", MenuBarButton.ApplyPlacement)
+events:SetScript("OnEvent", Button.ApplyPlacement)
 
-MenuBarButton.EditMode = {
-    Select = Select,
-    Deselect = Deselect,
-    _test = { selection = function() return selection end, dialog = function() return dialog end,
-        slider = function() return slider end, reset = function() return reset end, close = function() return close end },
-}
+-- Test-only handles on the frames this file builds.
+EditMode._test = {}
+function EditMode._test.Selection() return selection end
+function EditMode._test.Dialog() return dialog end
+function EditMode._test.Slider() return slider end
+function EditMode._test.Reset() return reset end
+function EditMode._test.Close() return close end

@@ -17,6 +17,10 @@
 local _, ns = ...
 local MenuBarButton = ns.MenuBarButton
 local L = MenuBarButton.L
+local Placement = MenuBarButton.Placement
+
+local Button = {}
+MenuBarButton.Button = Button
 
 -- Buttons a row, and the space between the drawer and the button (room for
 -- the menu bar's border art, which reaches 8 past its buttons).
@@ -24,7 +28,7 @@ local COLUMNS = 4
 local GAP = 10
 local SIZE = 40
 
-local button = CreateFrame("Button", "MenuBarButton", UIParent)
+local button = CreateFrame("Button", "MenuBarButtonFrame", UIParent)
 button:SetSize(SIZE, SIZE)
 button:SetFrameStrata("MEDIUM")
 button:SetClampedToScreen(true)
@@ -66,23 +70,27 @@ local border = button:CreateTexture(nil, "OVERLAY")
 border:SetTexture("Interface\\Buttons\\UI-Quickslot2")
 border:SetSize(SIZE * 64 / 36, SIZE * 64 / 36)
 border:SetPoint("CENTER")
-MenuBarButton.Button = button
+
+-- The button's frame, for Edit Mode to put its selection box on.
+function Button.Frame()
+    return button
+end
 
 -- Holds the menu bar, shown while open. A child of the button, so it moves
 -- with it, but scaled back to the button's parent's size (ApplyPlacement):
 -- sizing the button leaves the menu its usual size. Named so Escape can
 -- close it (UISpecialFrames).
-local drawer = CreateFrame("Frame", "MenuBarButtonDrawer", button)
+local drawer = CreateFrame("Frame", "MenuBarButtonDrawerFrame", button)
 drawer:SetAllPoints(button)
 drawer:SetFrameStrata("HIGH")
 drawer:Hide()
-tinsert(UISpecialFrames, "MenuBarButtonDrawer")
+tinsert(UISpecialFrames, "MenuBarButtonDrawerFrame")
 
 -- Placement ------------------------------------------------------------------
 
 -- Puts the button where the active Edit Mode layout has it.
-function MenuBarButton.ApplyPlacement()
-    local x, y, scale = MenuBarButton.GetPlacement()
+function Button.ApplyPlacement()
+    local x, y, scale = Placement.Get()
     button:SetScale(scale)
     drawer:SetScale(1 / scale)
     button:ClearAllPoints()
@@ -93,12 +101,12 @@ end
 -- Saves where the button is on screen now (after a drag), at the given size,
 -- and anchors it by its center again (dragging leaves it anchored by a
 -- corner).
-function MenuBarButton.SavePlacement(scale)
+function Button.SavePlacement(scale)
     local scaleNow = button:GetScale()
     local centerX, centerY = button:GetCenter()
     local screenX, screenY = UIParent:GetCenter()
-    MenuBarButton.SetPlacement(centerX * scaleNow - screenX, centerY * scaleNow - screenY, scale or scaleNow)
-    MenuBarButton.ApplyPlacement()
+    Placement.Set(centerX * scaleNow - screenX, centerY * scaleNow - screenY, scale or scaleNow)
+    Button.ApplyPlacement()
 end
 
 -- The drawer -----------------------------------------------------------------
@@ -107,10 +115,7 @@ end
 -- rather than marked on the game's buttons.
 local hooked = {}
 
-local Drawer = {}
-MenuBarButton.Drawer = Drawer
-
-function Drawer.IsOpen()
+function Button.IsOpen()
     return drawer:IsShown()
 end
 
@@ -119,7 +124,7 @@ local function Holding()
 end
 
 local function OnChoose()
-    Drawer.Close()
+    Button.Close()
 end
 
 -- Every menu button closes the drawer once it's been clicked (after it has
@@ -149,7 +154,7 @@ end
 
 -- Takes the bar from its usual place, unless the game has it elsewhere (a
 -- vehicle's bar, a pet battle): it's taken when the game gives it back.
-function Drawer.Take()
+function Button.Take()
     if MicroMenu == nil or MicroMenuContainer == nil or MicroMenu:GetParent() ~= MicroMenuContainer then
         return
     end
@@ -163,7 +168,7 @@ end
 
 local events = CreateFrame("Frame")
 
-function Drawer.Open()
+function Button.Open()
     if drawer:IsShown() or not Holding() then
         return
     end
@@ -176,42 +181,42 @@ function Drawer.Open()
     events:RegisterEvent("GLOBAL_MOUSE_DOWN")
 end
 
-function Drawer.Close()
+function Button.Close()
     events:UnregisterEvent("GLOBAL_MOUSE_DOWN")
     button:UnlockHighlight()
     drawer:Hide()
 end
 
-function Drawer.Toggle()
+function Button.Toggle()
     if drawer:IsShown() then
-        Drawer.Close()
+        Button.Close()
     else
-        Drawer.Open()
+        Button.Open()
     end
 end
 
 -- Escape (UISpecialFrames), hiding the UI (Alt+Z) and anything else that
 -- hides the drawer closes it properly.
-drawer:SetScript("OnHide", Drawer.Close)
+drawer:SetScript("OnHide", Button.Close)
 
 -- A click anywhere but the button (which toggles it) or the drawer (whose
 -- buttons close it once chosen) closes it. GLOBAL_MOUSE_DOWN fires for any
 -- click, the game world included.
 events:SetScript("OnEvent", function(_, event)
     if event == "PLAYER_LOGIN" then
-        Drawer.Take()
+        Button.Take()
         return
     end
     if button:IsMouseOver() or MicroMenu:IsMouseOver() then
         return
     end
-    Drawer.Close()
+    Button.Close()
 end)
 events:RegisterEvent("PLAYER_LOGIN")
 
 button:SetScript("OnClick", function()
     GameTooltip:Hide()
-    Drawer.Toggle()
+    Button.Toggle()
 end)
 
 button:SetScript("OnEnter", function(self)
@@ -227,8 +232,8 @@ end)
 -- A vehicle or pet battle takes the bar: the drawer closes. When the game
 -- gives it back to its usual place, the drawer takes it again.
 if MicroMenu then
-    hooksecurefunc(MicroMenu, "OverrideMicroMenuPosition", Drawer.Close)
-    hooksecurefunc(MicroMenu, "ResetMicroMenuPosition", Drawer.Take)
+    hooksecurefunc(MicroMenu, "OverrideMicroMenuPosition", Button.Close)
+    hooksecurefunc(MicroMenu, "ResetMicroMenuPosition", Button.Take)
 end
 
-MenuBarButton.ApplyPlacement()
+Button.ApplyPlacement()

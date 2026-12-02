@@ -86,6 +86,13 @@ Profit before the playbook had its own repository): versions from commit
 messages on merge to `main`,
 `deploy.bat` with styled output and version stamping, `update.bat`.
 
+- **Brought in line with the playbook** (2026-12-02, Josh's call): module
+  folders (Core, Button, EditMode), `docs/architecture.md` with the game's
+  code we rely on, the template's test harness and rule checks, the
+  template's `CLAUDE.md`. Frames renamed so none carries the addon's own
+  name (a global `MenuBarButton` looked like the addon table the rules
+  forbid). No events bus or slash command: nothing needs them yet.
+
 ## Open items
 
 - **Unconfirmed in game**: written 2026-11-30 against the game's published
